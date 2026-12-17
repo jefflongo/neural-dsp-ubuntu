@@ -1,7 +1,16 @@
 #!/usr/bin/env bash
-[ $# -eq 1 ] || { echo "usage: [WINEPREFIX=<prefix>] $0 LicenseSupport.exe" >&2; exit 1; }
-[ -f "$1" ] || { echo "ERROR: provide a valid path to LicenseSupport.exe" >&2; exit 1; }
-command -v wine >/dev/null 2>&1 || { echo "ERROR: wine must be installed" >&2; exit 1; }
+[ $# -eq 1 ] || {
+    echo "usage: [WINEPREFIX=<prefix>] $0 LicenseSupport.exe" >&2
+    exit 1
+}
+[ -f "$1" ] || {
+    echo "ERROR: provide a valid path to LicenseSupport.exe" >&2
+    exit 1
+}
+command -v wine >/dev/null 2>&1 || {
+    echo "ERROR: wine must be installed" >&2
+    exit 1
+}
 
 prefix=${WINEPREFIX:-$HOME/.wine}
 dir=$(mktemp -d "$prefix/drive_c/windows/temp/ilok.XXXXXX") || exit 1
@@ -33,5 +42,8 @@ VBS
 wine taskkill /F /IM LDSvc.exe >/dev/null 2>&1 || true
 wine wscript "$win\\install.vbs"
 [ -f "$dir/ok" ] &&
-    echo -e "\033[0;32miLok installed successfully\033[0m" ||
-    echo -e "\033[0;33miLok install failed\033[0m"
+    echo -e "\033[0;32miLok Manager installed\033[0m" ||
+    {
+        echo -e "\033[0;33miLok Manager install failed\033[0m"
+        exit 1
+    }

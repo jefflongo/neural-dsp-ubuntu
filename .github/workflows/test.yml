@@ -17,6 +17,15 @@ jobs:
       - name: Install Wine / PipeWire
         run: bash ./ndsp.sh
 
+      - name: Install Wine Mono
+        run: |
+          appwiz=$(find /usr -path '*-windows/appwiz.cpl' -print -quit)
+          msi=$(strings -el "$appwiz" | grep -m1 -ox 'wine-mono-[0-9.]*-x86\.msi')
+          ver=${msi#wine-mono-}
+          wget -q "https://dl.winehq.org/wine/wine-mono/${ver%-x86.msi}/$msi"
+          ws=$(command -v wineserver || find /usr/lib -path '*/wine/wineserver*' -print -quit)
+          xvfb-run -a sh -c "wine msiexec /i $msi && $ws -w"
+
       - name: Cache iLok Manager
         id: cache-ilok
         uses: actions/cache@v6
@@ -31,4 +40,4 @@ jobs:
       - name: Install iLok Manager
         run: |
           unzip -o LicenseSupportInstallerWin.zip
-          bash ./ilok.sh LicenseSupport.exe
+          xvfb-run -a bash ./ilok.sh LicenseSupport.exe

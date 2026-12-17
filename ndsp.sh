@@ -54,7 +54,10 @@ sudo usermod -aG pipewire $USER
 # some distributions of wine do not put wineserver on PATH, which is needed for winetricks
 if ! command -v wineserver >/dev/null 2>&1 && [ -z "${WINESERVER:-}" ]; then
     for ws in /usr/lib/*-linux-gnu*/wine/wineserver* /usr/lib/wine/wineserver*; do
-        [ -x "$ws" ] && { export WINESERVER=$ws; break; }
+        [ -x "$ws" ] && {
+            export WINESERVER=$ws
+            break
+        }
     done
 fi
 WINEDEBUG=-all wineboot -u
