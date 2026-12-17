@@ -13,4 +13,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: bash ./ndsp.sh
+
+      - name: Install Wine / PipeWire
+        run: bash ./ndsp.sh
+
+      - name: Cache iLok Manager
+        id: cache-ilok
+        uses: actions/cache@v6
+        with:
+          path: LicenseSupportInstallerWin.zip
+          key: ${{ runner.os }}-ilok
+
+      - name: Download iLok Manager
+        if: steps.cache-ilok.outputs.cache-hit != 'true'
+        run: wget -q "https://installers.ilok.com/iloklicensemanager/LicenseSupportInstallerWin.zip"
+
+      - name: Install iLok Manager
+        run: |
+          unzip -o LicenseSupportInstallerWin.zip
+          bash ./ilok.sh LicenseSupport.exe
